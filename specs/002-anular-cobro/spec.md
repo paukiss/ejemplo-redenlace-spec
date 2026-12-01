@@ -2,7 +2,7 @@
 
 **Rama**: `002-anular-cobro`
 **Creada**: 2026-12-01
-**Estado**: Aprobada
+**Estado**: Implementada (v1.0.1)
 **Pedido original**: "Los comercios se equivocan al generar cobros (monto incorrecto, pedido cancelado) y hoy el cobro queda abierto. Necesitamos que puedan anularlo, indicando el motivo, siempre que todavía no esté pagado."
 
 ## Escenarios de usuario y pruebas

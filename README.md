@@ -4,7 +4,7 @@ Proyecto de demostración de RedEnlace para mostrar cómo se desarrolla con IA u
 **especificaciones** ([Spec Kit](https://github.com/github/spec-kit)): primero se
 acuerda por escrito qué se necesita y la IA programa a partir de ese acuerdo.
 
-El producto es una API mínima de cobros QR: crear un cobro, consultarlo y pagarlo.
+El producto es una API mínima de cobros QR: crear un cobro, consultarlo, pagarlo y anularlo.
 
 ## Para qué sirve cada documento
 
@@ -38,6 +38,7 @@ npm test    # ejecuta las pruebas
 curl -X POST http://localhost:3000/cobros -H "Content-Type: application/json" -d '{"monto": 150.5, "glosa": "Pedido 1024"}'
 curl http://localhost:3000/cobros/<id>
 curl -X POST http://localhost:3000/cobros/<id>/pagar
+curl -X POST http://localhost:3000/cobros/<id>/anular -H "Content-Type: application/json" -d '{"motivo": "Monto incorrecto"}'
 ```
 
 ## Versiones
@@ -45,3 +46,4 @@ curl -X POST http://localhost:3000/cobros/<id>/pagar
 | Versión | Especificación | Cambio |
 |---|---|---|
 | v1.0.0 | [001-cobros-qr](specs/001-cobros-qr/spec.md) | Crear, consultar y pagar cobros |
+| v1.0.1 | [002-anular-cobro](specs/002-anular-cobro/spec.md) | Anular cobros pendientes con motivo |

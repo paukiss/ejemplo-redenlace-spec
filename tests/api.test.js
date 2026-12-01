@@ -65,3 +65,27 @@ test('POST /cobros/:id/pagar responde 200 y luego 409 si se repite', async () =>
   assert.equal(segundoPago.estadoHttp, 409);
   assert.equal(segundoPago.cuerpo.codigo, 'ESTADO_INVALIDO');
 });
+
+test('POST /cobros/:id/anular responde 200 con el cobro ANULADO', async () => {
+  const { cuerpo: creado } = await crearCobro();
+
+  const { estadoHttp, cuerpo } = await llamar('POST', `/cobros/${creado.id}/anular`, { motivo: 'Monto incorrecto' });
+
+  assert.equal(estadoHttp, 200);
+  assert.equal(cuerpo.estado, 'ANULADO');
+  assert.equal(cuerpo.motivoAnulacion, 'Monto incorrecto');
+});
+
+test('POST /cobros/:id/anular responde 400 sin motivo, 404 si no existe y 409 si ya fue pagado', async () => {
+  const { cuerpo: pendiente } = await crearCobro();
+  const { cuerpo: pagado } = await crearCobro();
+  await llamar('POST', `/cobros/${pagado.id}/pagar`);
+
+  const sinMotivo = await llamar('POST', `/cobros/${pendiente.id}/anular`, {});
+  const inexistente = await llamar('POST', '/cobros/no-existe/anular', { motivo: 'Monto incorrecto' });
+  const yaPagado = await llamar('POST', `/cobros/${pagado.id}/anular`, { motivo: 'Monto incorrecto' });
+
+  assert.equal(sinMotivo.estadoHttp, 400);
+  assert.equal(inexistente.estadoHttp, 404);
+  assert.equal(yaPagado.estadoHttp, 409);
+});
