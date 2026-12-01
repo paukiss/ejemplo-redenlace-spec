@@ -1,0 +1,14 @@
+{
+  "name": "cobros-qr",
+  "version": "1.0.0",
+  "description": "API de ejemplo de cobros QR, construida con desarrollo guiado por especificaciones (Spec Kit).",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  }
+}
