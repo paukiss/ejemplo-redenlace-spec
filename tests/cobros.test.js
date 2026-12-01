@@ -62,3 +62,57 @@ test('HU3: no se puede pagar dos veces el mismo cobro', () => {
 
   assert.throws(() => registro.pagar(id), conCodigo('ESTADO_INVALIDO'));
 });
+
+test('002 HU1: anula un cobro pendiente y guarda el motivo', () => {
+  const registro = crearRegistroDeCobros();
+  const { id } = registro.crear({ monto: 20, glosa: 'Pedido' });
+
+  const cobro = registro.anular(id, '  Monto incorrecto  ');
+
+  assert.equal(cobro.estado, 'ANULADO');
+  assert.equal(cobro.motivoAnulacion, 'Monto incorrecto');
+  assert.ok(cobro.anuladoEn);
+});
+
+test('002 HU1: un cobro anulado no se puede pagar', () => {
+  const registro = crearRegistroDeCobros();
+  const { id } = registro.crear({ monto: 20, glosa: 'Pedido' });
+  registro.anular(id, 'Pedido cancelado');
+
+  assert.throws(() => registro.pagar(id), conCodigo('ESTADO_INVALIDO'));
+  assert.equal(registro.obtener(id).estado, 'ANULADO');
+});
+
+test('002 HU2: un cobro pagado no se puede anular', () => {
+  const registro = crearRegistroDeCobros();
+  const { id } = registro.crear({ monto: 20, glosa: 'Pedido' });
+  registro.pagar(id);
+
+  assert.throws(() => registro.anular(id, 'Monto incorrecto'), conCodigo('ESTADO_INVALIDO'));
+  assert.equal(registro.obtener(id).estado, 'PAGADO');
+});
+
+test('002 HU2: anular dos veces conserva el motivo original', () => {
+  const registro = crearRegistroDeCobros();
+  const { id } = registro.crear({ monto: 20, glosa: 'Pedido' });
+  registro.anular(id, 'Monto incorrecto');
+
+  assert.throws(() => registro.anular(id, 'Otro motivo'), conCodigo('ESTADO_INVALIDO'));
+  assert.equal(registro.obtener(id).motivoAnulacion, 'Monto incorrecto');
+});
+
+test('002 HU2: rechaza motivo vacío o de más de 100 caracteres', () => {
+  const registro = crearRegistroDeCobros();
+  const { id } = registro.crear({ monto: 20, glosa: 'Pedido' });
+
+  for (const motivo of ['', '   ', 'x'.repeat(101), undefined]) {
+    assert.throws(() => registro.anular(id, motivo), conCodigo('VALIDACION'));
+  }
+  assert.equal(registro.obtener(id).estado, 'PENDIENTE');
+});
+
+test('002 HU2: anular un cobro inexistente falla con NO_ENCONTRADO', () => {
+  const registro = crearRegistroDeCobros();
+
+  assert.throws(() => registro.anular('no-existe', 'Monto incorrecto'), conCodigo('NO_ENCONTRADO'));
+});

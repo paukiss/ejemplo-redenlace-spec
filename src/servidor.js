@@ -39,6 +39,8 @@ export function crearServidor(registro = crearRegistroDeCobros()) {
         return [200, registro.obtener(id)];
       case 'POST /cobros/:id/pagar':
         return [200, registro.pagar(id)];
+      case 'POST /cobros/:id/anular':
+        return [200, registro.anular(id, (await leerJson(peticion)).motivo)];
       default:
         throw new ErrorDeCobro('NO_ENCONTRADO', 'La ruta no existe.');
     }
